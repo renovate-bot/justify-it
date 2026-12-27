@@ -62,10 +62,7 @@ async function updatePageActionData(tabId: number, selector: string) {
       tabId,
     });
   } else {
-    await Promise.all([
-      browser.pageAction.setIcon({ path: undefined, tabId }),
-      browser.pageAction.setPopup({ popup: '', tabId }),
-    ]);
+    await browser.pageAction.setIcon({ path: undefined, tabId });
     browser.pageAction.setTitle({ title: null, tabId });
   }
 }
