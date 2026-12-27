@@ -11,11 +11,14 @@ every website, and it requires basic knowledge in HTML and CSS selectors.
 
 ## How do I use this?
 
-Navigate to the website you want to modify and click on the extension button.
-In the popup type a CSS selector to apply the change. Either `p` or `article`
-should work for 99% of websites!
+Navigate to the website you want to modify and click on the extension button in
+the address bar, or press Alt+J. Every click switches to the next built-in CSS
+selector: `p`, then `article`, then off. One of them should work for 99% of
+websites!
+
+To use your own CSS selector, middle-click the button and type it in the popup.
 
 ![Popup screenshot](images/popup.png)
 
-This CSS selector will be remembered for this website and synced via your
+The CSS selector will be remembered for this website and synced via your
 Firefox account.
