@@ -47,18 +47,19 @@ async function init() {
           onInput={async (event) => {
             const target = event.target as HTMLInputElement;
             const newSelector = target.value.trim();
+            const previousSelector = oldSelector;
+            // Updated before awaiting, because the next input event can fire before the calls below finish.
+            oldSelector = newSelector;
 
             await Promise.all([
               setSelectorForHostname(hostname, newSelector),
               browser.runtime.sendMessage<ChangeSelectorMessage>({
                 action: 'changeSelector',
-                oldSelector,
+                oldSelector: previousSelector,
                 newSelector,
                 tabId,
               }),
             ]);
-
-            oldSelector = newSelector;
           }}
           onKeyUp={(event) => {
             if (event.key === 'Enter') {

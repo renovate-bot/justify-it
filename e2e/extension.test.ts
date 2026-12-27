@@ -24,6 +24,7 @@ import {
 import type { AddressInfo } from 'node:net';
 import type { Driver } from 'selenium-webdriver/firefox';
 import type { Browser } from 'webextension-polyfill';
+import type { ChangeSelectorMessage } from '../src/common/messages';
 
 // Only exists in the pages of the extension.
 declare const browser: Browser;
@@ -137,6 +138,33 @@ for (const version of FIREFOX_VERSIONS) {
         async () => JSON.stringify(await getStoredSelectors()) === '[]',
         TIMEOUT_MS,
       );
+    });
+
+    test('replaces the previous selector when typing quickly in the panel', async () => {
+      await openExtensionPage(driver, 'panel.html');
+      await driver.wait(until.elementLocated(By.id('selector')), TIMEOUT_MS);
+
+      const messages = await driver.executeScript(() => {
+        const sent: unknown[] = [];
+        browser.runtime.sendMessage = (message: unknown) => {
+          sent.push(message);
+          return Promise.resolve();
+        };
+        const input = document.getElementById('selector') as HTMLInputElement;
+        input.value = 'd';
+        input.dispatchEvent(new Event('input'));
+        input.value = 'di';
+        input.dispatchEvent(new Event('input'));
+        return sent.map((message) => {
+          const { oldSelector, newSelector } = message as ChangeSelectorMessage;
+          return [oldSelector, newSelector];
+        });
+      });
+
+      assert.deepEqual(messages, [
+        ['', 'd'],
+        ['d', 'di'],
+      ]);
     });
 
     test('removes the toast on a page that blocks inline styles', async () => {
