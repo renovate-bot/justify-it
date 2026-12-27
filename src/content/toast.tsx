@@ -1,6 +1,5 @@
 import { h } from 'jsx-dom/min';
 
-import toastCSS from '../../static/styles/toast.css';
 import { _ } from '../common/browser';
 import { getOptions } from '../common/options';
 
@@ -25,7 +24,6 @@ export class ToastController {
             this.toastElement?.remove();
           }}
         >
-          <style>{toastCSS}</style>
           <div inert>
             <strong>{_('toastTitle')}</strong>{' '}
             <span>

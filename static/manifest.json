@@ -27,6 +27,7 @@
     {
       "matches": ["*://*/*"],
       "js": ["content.mjs"],
+      "css": ["styles/toast.css"],
       "run_at": "document_start"
     }
   ],

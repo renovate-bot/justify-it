@@ -35,9 +35,14 @@ const FIREFOX_VERSIONS = process.env.FIREFOX_VERSION
 
 const TIMEOUT_MS = 10_000;
 
+const STRICT_CSP_PATH = '/strict-csp';
+
 // The extension only runs on http(s) pages, so the page cannot be opened from a file.
-const server = createServer((_request, response) => {
+const server = createServer((request, response) => {
   response.setHeader('Content-Type', 'text/html; charset=utf-8');
+  if (request.url === STRICT_CSP_PATH) {
+    response.setHeader('Content-Security-Policy', "style-src 'self'");
+  }
   response.end('<!doctype html><article><p>duck</p></article>');
 });
 
@@ -62,9 +67,9 @@ for (const version of FIREFOX_VERSIONS) {
       await driver.quit();
     });
 
-    async function openArticle() {
+    async function openArticle(path = '/') {
       const { port } = server.address() as AddressInfo;
-      await driver.get(`http://127.0.0.1:${String(port)}/`);
+      await driver.get(`http://127.0.0.1:${String(port)}${path}`);
     }
 
     async function waitForTextAlign(selector: string, textAlign: string) {
@@ -132,6 +137,16 @@ for (const version of FIREFOX_VERSIONS) {
         async () => JSON.stringify(await getStoredSelectors()) === '[]',
         TIMEOUT_MS,
       );
+    });
+
+    test('removes the toast on a page that blocks inline styles', async () => {
+      await openArticle(STRICT_CSP_PATH);
+      await clickAddressBarButton(driver);
+      const toast = await driver.wait(
+        until.elementLocated(By.css('justify-it-toast')),
+        TIMEOUT_MS,
+      );
+      await driver.wait(until.stalenessOf(toast), TIMEOUT_MS);
     });
 
     test('hides the toast when it is turned off in the options page', async () => {
