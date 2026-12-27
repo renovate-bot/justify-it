@@ -60,7 +60,7 @@
     "description": "The message part of the toast message, when the selector is cleared"
   },
   "panelSelectorLabel": {
-    "message": "Choose a CSS selector to justity text on:",
+    "message": "Choose a CSS selector to justify text on:",
     "description": "The label before the selector input text"
   },
   "panelClearButton": {
